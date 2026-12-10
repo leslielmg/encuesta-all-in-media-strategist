@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados · All In Media Strategist</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  :root {
+    --bar: #f6d65c;
+    --nps-det: #e8603f;
+    --nps-pas: #6b6b6b;
+    --nps-pro: #2fa593;
+  }
+  body { background-attachment: fixed; }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px) 40px; }
+
+  /* Login */
+  .login { min-height: 70vh; display: grid; place-items: center; }
+  .login .frame { width: min(440px, 100%); padding: 36px; }
+  .login h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+  .login p { color: var(--text-2); font-size: 14px; margin: 0 0 22px; }
+  .field { width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 15px; margin-bottom: 14px; }
+  .field:focus { outline: none; border-color: var(--amarillo); }
+  .msg { font-size: 13px; color: #ffb4a6; min-height: 18px; margin-top: 10px; }
+
+  /* Dashboard */
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 8px 0 22px; }
+  .head h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 600; margin: 0; }
+  .head .sub { color: var(--text-2); font-size: 13px; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm { padding: 10px 16px; font-size: 13px; }
+  .btn-outline { background: transparent; color: var(--text); border: 1.5px solid #3a3a3a; }
+  .btn-outline:hover { border-color: #666; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 26px; }
+  .kpi { background: rgba(26,26,26,.92); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-2); letter-spacing: .04em; }
+  .kpi-value { font-size: 30px; font-weight: 700; margin: 6px 0 2px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi-note { font-size: 12px; color: var(--text-3); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: rgba(20,20,20,.94); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .panel.wide { grid-column: 1 / -1; }
+  .p-ind { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+  .p-title { font-size: 15px; font-weight: 600; margin: 0 0 4px; line-height: 1.4; }
+  .p-sub { font-size: 12px; color: var(--text-3); margin: 0 0 16px; }
+
+  /* Barras horizontales */
+  .hbars { display: grid; gap: 10px; }
+  .hb { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 74px; align-items: center; gap: 10px; font-size: 13px; }
+  .hb-label { color: var(--text); }
+  .hb-track { height: 14px; position: relative; }
+  .hb-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #2c2c2c; }
+  .hb-fill { position: relative; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 0; }
+  .hb-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .hb-val b { color: var(--text); font-weight: 600; }
+
+  /* Columnas */
+  .cols { display: grid; align-items: end; gap: 4px; height: 160px; padding-top: 18px; border-bottom: 1px solid #333; }
+  .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  .col-fill { border-radius: 4px 4px 0 0; background: var(--bar); min-height: 0; }
+  .col-n { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .col-axis { display: grid; gap: 4px; margin-top: 6px; }
+  .col-axis span { text-align: center; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  /* NPS */
+  .nps-top { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; margin-bottom: 18px; }
+  .nps-score { font-size: 52px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .nps-score small { font-size: 14px; color: var(--text-2); font-weight: 500; display: block; margin-top: 6px; }
+  .stack { display: flex; gap: 2px; height: 22px; flex: 1; min-width: 240px; }
+  .stack div { height: 100%; }
+  .stack div:first-child { border-radius: 4px 0 0 4px; }
+  .stack div:last-child { border-radius: 0 4px 4px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* Sesiones */
+  .sess { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .sess th { text-align: left; font-weight: 600; color: var(--text-2); font-size: 12px; padding: 0 8px 10px 0; border-bottom: 1px solid #2c2c2c; }
+  .sess td { padding: 12px 8px 12px 0; border-bottom: 1px solid #222; vertical-align: middle; }
+  .sess td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .avgbar { position: relative; height: 12px; min-width: 120px; }
+  .avgbar::before { content: ""; position: absolute; inset: 50% 0 auto 0; height: 1px; background: #2c2c2c; }
+  .avgbar div { position: relative; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+
+  /* Abiertas */
+  .open-tools { display: flex; gap: 10px; margin-bottom: 12px; }
+  .open-tools .field { margin: 0; padding: 10px 13px; font-size: 13px; }
+  .open-list { display: grid; gap: 8px; max-height: 460px; overflow: auto; padding-right: 4px; }
+  .open-item { background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  .open-item time { display: block; font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+  .empty { color: var(--text-3); font-size: 13px; padding: 10px 0; }
+
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: #f4f4f4; color: #111; font-size: 12px; padding: 7px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); white-space: nowrap; opacity: 0; transition: opacity .1s; }
+  .tip b { font-weight: 700; }
+
+  .notice { font-size: 12px; color: var(--text-3); margin-top: 26px; line-height: 1.6; }
+
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr; }
+    .hb { grid-template-columns: 40% 1fr 64px; }
+    .brand-top .arrows { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="brand-top">
+    <img class="brand-title" src="assets/titulo-aims.png" alt="All In Media Strategist">
+    <img class="arrows" src="assets/flechas-izq.png" alt="">
+  </header>
+
+  <div class="wrap" id="app"></div>
+
+  <footer class="brand-bottom">
+    <img class="arrows" src="assets/flechas-der.png" alt="">
+    <img class="brand-logo" src="assets/logo-allmedia.png" alt="ALLMEDIA CG">
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip"></div>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+(function () {
+  "use strict";
+  const S = window.AIMS_SURVEY, Q = S.questions;
+  const app = document.getElementById("app");
+  const tip = document.getElementById("tip");
+  const KEY_STORE = "aims_resultados_clave";
+  let rows = [];
+  let generated = null;
+
+  function el(tag, attrs, children) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k === "style") n.setAttribute("style", attrs[k]);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(c => c != null && n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+    return n;
+  }
+  const pct = (a, b) => b ? Math.round((a / b) * 100) : 0;
+  const fmt1 = n => n == null || isNaN(n) ? "—" : n.toFixed(1).replace(".", ",");
+
+  /* ---------- Tooltip ---------- */
+  function hover(node, html) {
+    node.addEventListener("mouseenter", () => { tip.replaceChildren(...html()); tip.style.opacity = 1; });
+    node.addEventListener("mousemove", e => {
+      const r = tip.getBoundingClientRect();
+      let x = e.clientX + 14, y = e.clientY - r.height - 10;
+      if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+      if (y < 8) y = e.clientY + 16;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    node.addEventListener("mouseleave", () => tip.style.opacity = 0);
+  }
+  const tipLines = (label, n, total) => [el("b", { text: label }), el("br"), document.createTextNode(n + " respuesta" + (n === 1 ? "" : "s") + " · " + pct(n, total) + "%")];
+
+  /* ---------- Datos ---------- */
+  function endpoint() { return (window.AIMS_CONFIG && window.AIMS_CONFIG.endpoint) || ""; }
+
+  async function load(key) {
+    const url = endpoint() + (endpoint().includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key) + "&t=" + Date.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, redirect: "follow" });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Error");
+      rows = Array.isArray(data.rows) ? data.rows : [];
+      generated = data.generated ? new Date(data.generated) : new Date();
+      return true;
+    } finally { clearTimeout(timer); }
+  }
+
+  /* ---------- Login ---------- */
+  function renderLogin(message) {
+    const input = el("input", { class: "field", type: "password", placeholder: "Clave de resultados", autocomplete: "current-password", "aria-label": "Clave de resultados" });
+    const msg = el("div", { class: "msg", role: "alert", text: message || "" });
+    const btn = el("button", { class: "btn btn-primary", type: "submit", text: "Ver resultados", style: "width:100%" });
+    const form = el("form", { onsubmit: async e => {
+      e.preventDefault();
+      const k = input.value.trim(); if (!k) return;
+      btn.disabled = true; btn.textContent = "Cargando…"; msg.textContent = "";
+      try {
+        await load(k);
+        try { sessionStorage.setItem(KEY_STORE, k); } catch (err) {}
+        renderDashboard();
+      } catch (err) {
+        msg.textContent = err.name === "AbortError" ? "El servidor tardó demasiado. Intenta de nuevo." : (err.message || "No se pudo cargar.");
+        btn.disabled = false; btn.textContent = "Ver resultados";
+      }
+    }}, [input, btn, msg]);
+    app.replaceChildren(el("div", { class: "login" }, [
+      el("div", { class: "frame" }, [
+        el("p", { class: "p-ind grad-text", text: "Acceso privado" }),
+        el("h1", { text: "Resultados de la encuesta" }),
+        el("p", { text: "Ingresa la clave de resultados para ver las respuestas." }),
+        form
+      ])
+    ]));
+    input.focus();
+  }
+
+  /* ---------- Cálculos ---------- */
+  const valid = (r, id) => r[id] !== "" && r[id] != null;
+  function counts(id, options) {
+    const c = new Map(options.map(o => [String(o), 0]));
+    let total = 0;
+    rows.forEach(r => { if (valid(r, id) && c.has(String(r[id]))) { c.set(String(r[id]), c.get(String(r[id])) + 1); total++; } });
+    return { c, total };
+  }
+  function topN(id, options, n) {
+    const { c, total } = counts(id, options);
+    let s = 0; options.slice(0, n).forEach(o => s += c.get(String(o)));
+    return { share: pct(s, total), total };
+  }
+  function nps() {
+    let p = 0, d = 0, t = 0;
+    rows.forEach(r => { if (!valid(r, "q8_nps")) return; const v = Number(r.q8_nps); t++; if (v >= 9) p++; else if (v <= 6) d++; });
+    return { p, d, pas: t - p - d, t, score: t ? Math.round(((p - d) / t) * 100) : null };
+  }
+  function avg(id, filterNum) {
+    let s = 0, n = 0;
+    rows.forEach(r => { const v = Number(r[id]); if (valid(r, id) && !isNaN(v)) { s += v; n++; } });
+    return { avg: n ? s / n : null, n };
+  }
+
+  /* ---------- Componentes ---------- */
+  function kpi(label, value, note) {
+    return el("div", { class: "kpi" }, [
+      el("div", { class: "kpi-label", text: label }),
+      el("div", { class: "kpi-value", text: value }),
+      el("div", { class: "kpi-note", text: note })
+    ]);
+  }
+
+  function panelHead(q, sub) {
+    return [
+      el("p", { class: "p-ind grad-text", text: q.indicator }),
+      el("h2", { class: "p-title", text: q.text }),
+      el("p", { class: "p-sub", text: sub })
+    ];
+  }
+
+  function hbars(id, options) {
+    const { c, total } = counts(id, options);
+    const max = Math.max(1, ...c.values());
+    const box = el("div", { class: "hbars" });
+    options.forEach(o => {
+      const n = c.get(String(o));
+      const fill = el("div", { class: "hb-fill", style: "width:" + (n / max * 100) + "%" });
+      const line = el("div", { class: "hb" }, [
+        el("span", { class: "hb-label", text: String(o) }),
+        el("div", { class: "hb-track" }, [fill]),
+        el("span", { class: "hb-val" }, [el("b", { text: pct(n, total) + "%" }), " · " + n])
+      ]);
+      hover(line, () => tipLines(String(o), n, total));
+      box.append(line);
+    });
+    return { box, total };
+  }
+
+  function singlePanel(q) {
+    const { box, total } = hbars(q.id, q.options);
+    return el("section", { class: "panel" }, [...panelHead(q, total + " respuestas"), box]);
+  }
+
+  function columns(id, min, max, colorFor) {
+    const vals = []; for (let v = min; v <= max; v++) vals.push(v);
+    const { c, total } = counts(id, vals);
+    const top = Math.max(1, ...c.values());
+    const tmpl = "grid-template-columns:repeat(" + vals.length + ",minmax(0,1fr))";
+    const cols = el("div", { class: "cols", style: tmpl });
+    vals.forEach(v => {
+      const n = c.get(String(v));
+      const h = n / top * 100;
+      const col = el("div", { class: "col" }, [
+        el("span", { class: "col-n", style: "bottom:calc(" + h + "% + 4px)", text: n ? String(n) : "" }),
+        el("div", { class: "col-fill", style: "height:" + h + "%;" + (colorFor ? "background:" + colorFor(v) : "") })
+      ]);
+      hover(col, () => tipLines("Puntaje " + v, n, total));
+      cols.append(col);
+    });
+    const axis = el("div", { class: "col-axis", style: tmpl }, vals.map(v => el("span", { text: String(v) })));
+    return { node: el("div", {}, [cols, axis]), total };
+  }
+
+  function scalePanel(q) {
+    const a = avg(q.id);
+    const { node, total } = columns(q.id, q.min, q.max);
+    return el("section", { class: "panel" }, [
+      ...panelHead(q, total + " respuestas · promedio " + fmt1(a.avg) + " de " + q.max),
+      node,
+      el("div", { class: "scale-ends" }, [el("span", { text: q.min + " = " + q.minLabel }), el("span", { text: q.max + " = " + q.maxLabel })])
+    ]);
+  }
+
+  function npsPanel(q) {
+    const N = nps();
+    const color = v => v >= 9 ? "var(--nps-pro)" : v <= 6 ? "var(--nps-det)" : "var(--nps-pas)";
+    const stack = el("div", { class: "stack", role: "img", "aria-label": "Detractores " + N.d + ", pasivos " + N.pas + ", promotores " + N.p });
+    [["Detractores (0–6)", N.d, "var(--nps-det)"], ["Pasivos (7–8)", N.pas, "var(--nps-pas)"], ["Promotores (9–10)", N.p, "var(--nps-pro)"]].forEach(([label, n, col]) => {
+      if (!n) return;
+      const seg = el("div", { style: "flex:" + n + ";background:" + col });
+      hover(seg, () => tipLines(label, n, N.t));
+      stack.append(seg);
+    });
+    if (!N.t) stack.append(el("div", { style: "flex:1;background:#2a2a2a" }));
+    const { node } = columns(q.id, 0, 10, color);
+    return el("section", { class: "panel wide" }, [
+      ...panelHead(q, N.t + " respuestas · NPS = % promotores − % detractores (rango −100 a 100)"),
+      el("div", { class: "nps-top" }, [
+        el("div", { class: "nps-score" }, [N.score == null ? "—" : (N.score > 0 ? "+" : "") + N.score, el("small", { text: "NPS" })]),
+        el("div", { style: "flex:1;min-width:240px" }, [
+          stack,
+          el("div", { class: "legend" }, [
+            el("span", {}, [el("i", { style: "background:var(--nps-det)" }), "Detractores 0–6 · " + N.d + " (" + pct(N.d, N.t) + "%)"]),
+            el("span", {}, [el("i", { style: "background:var(--nps-pas)" }), "Pasivos 7–8 · " + N.pas + " (" + pct(N.pas, N.t) + "%)"]),
+            el("span", {}, [el("i", { style: "background:var(--nps-pro)" }), "Promotores 9–10 · " + N.p + " (" + pct(N.p, N.t) + "%)"])
+          ])
+        ])
+      ]),
+      node,
+      el("div", { class: "scale-ends" }, [el("span", { text: "0 = " + q.minLabel }), el("span", { text: "10 = " + q.maxLabel })])
+    ]);
+  }
+
+  function matrixPanel(q) {
+    const table = el("table", { class: "sess" }, [
+      el("thead", {}, [el("tr", {}, ["Sesión", "Promedio (1–5)", "", "Calificaron", "No participé"].map(h => el("th", { text: h })))])
+    ]);
+    const tb = el("tbody");
+    q.rows.forEach(r => {
+      let s = 0, n = 0, na = 0;
+      const dist = [0, 0, 0, 0, 0];
+      rows.forEach(x => {
+        const v = x[r.id];
+        if (v === "No participé") na++;
+        else if (v !== "" && v != null && !isNaN(Number(v))) { s += Number(v); n++; dist[Number(v) - 1]++; }
+      });
+      const a = n ? s / n : null;
+      const bar = el("div", { class: "avgbar" }, [el("div", { style: "width:" + (a ? a / 5 * 100 : 0) + "%" })]);
+      hover(bar, () => [el("b", { text: r.label }), el("br"), document.createTextNode("Promedio " + fmt1(a) + " · " + dist.map((d, i) => (i + 1) + ": " + d).join("  "))]);
+      tb.append(el("tr", {}, [
+        el("td", { text: r.label }),
+        el("td", { class: "num", text: fmt1(a) }),
+        el("td", { style: "width:34%" }, [bar]),
+        el("td", { class: "num", text: String(n) }),
+        el("td", { class: "num", text: String(na) })
+      ]));
+    });
+    table.append(tb);
+    return el("section", { class: "panel wide" }, [...panelHead(q, "Promedio sin contar «No participé» · 1 = Muy deficiente, 5 = Excelente"), table]);
+  }
+
+  function openPanel(q) {
+    const items = rows.map(r => ({ f: r.fecha, t: String(r[q.id] || "").trim() })).filter(x => x.t);
+    const list = el("div", { class: "open-list" });
+    const search = el("input", { class: "field", type: "search", placeholder: "Buscar en respuestas…", "aria-label": "Buscar" });
+    function draw() {
+      const term = search.value.trim().toLowerCase();
+      const shown = items.filter(x => !term || x.t.toLowerCase().includes(term));
+      list.replaceChildren(...(shown.length ? shown.map(x => el("div", { class: "open-item" }, [el("time", { text: x.f }), x.t])) : [el("div", { class: "empty", text: items.length ? "Sin coincidencias." : "Aún no hay respuestas." })]));
+    }
+    search.addEventListener("input", draw); draw();
+    return el("section", { class: "panel wide" }, [...panelHead(q, items.length + " respuestas escritas de " + rows.length), el("div", { class: "open-tools" }, [search]), list]);
+  }
+
+  /* ---------- CSV ---------- */
+  function exportCSV() {
+    const cols = [{ id: "fecha", h: "Fecha" }];
+    Q.forEach(q => q.type === "matrix" ? q.rows.forEach(r => cols.push({ id: r.id, h: "3. " + r.label })) : cols.push({ id: q.id, h: q.text }));
+    const esc = v => { let s = v == null ? "" : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = [cols.map(c => esc(c.h)).join(",")].concat(rows.map(r => cols.map(c => esc(r[c.id])).join(","))).join("\r\n");
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: "resultados-all-in-media-strategist.csv" });
+    document.body.append(a); a.click(); a.remove();
+  }
+
+  /* ---------- Dashboard ---------- */
+  function renderDashboard() {
+    const q = id => Q.find(x => x.id === id);
+    const n = rows.length;
+    const N = nps();
+    const sat = topN("q1_experiencia", q("q1_experiencia").options, 2);
+    const rel = topN("q2_relevancia", q("q2_relevancia").options, 2);
+    const apl = topN("q4_aplicabilidad", q("q4_aplicabilidad").options, 2);
+    const org = topN("q5_organizacion", q("q5_organizacion").options, 2);
+    const ret = topN("q10_reto", q("q10_reto").options, 2);
+    const vol = avg("q7_participacion");
+
+    const refresh = el("button", { class: "btn btn-sm btn-outline", type: "button", text: "Actualizar", onclick: async () => {
+      refresh.disabled = true; refresh.textContent = "Actualizando…";
+      try { await load(sessionStorage.getItem(KEY_STORE) || ""); renderDashboard(); }
+      catch (e) { refresh.disabled = false; refresh.textContent = "Reintentar"; }
+    }});
+
+    const dash = el("div", {}, [
+      el("div", { class: "head" }, [
+        el("div", {}, [
+          el("p", { class: "p-ind grad-text", text: "Encuesta de satisfacción · Resultados" }),
+          el("h1", { text: n + " respuesta" + (n === 1 ? "" : "s") }),
+          el("div", { class: "sub", text: "Actualizado " + generated.toLocaleString("es-DO", { dateStyle: "medium", timeStyle: "short" }) })
+        ]),
+        el("div", { class: "actions" }, [
+          refresh,
+          el("button", { class: "btn btn-sm btn-outline", type: "button", text: "Exportar CSV", onclick: exportCSV }),
+          el("button", { class: "btn btn-sm btn-ghost", type: "button", text: "Salir", onclick: () => { try { sessionStorage.removeItem(KEY_STORE); } catch (e) {} rows = []; renderLogin(); } })
+        ])
+      ]),
+      el("div", { class: "kpis" }, [
+        kpi("Satisfacción general", sat.total ? sat.share + "%" : "—", "Excelente + Muy buena"),
+        kpi("Relevancia del contenido", rel.total ? rel.share + "%" : "—", "Muy relevantes + Relevantes"),
+        kpi("Aplicabilidad", apl.total ? apl.share + "%" : "—", "Definitivamente + En gran medida"),
+        kpi("Organización y experiencia", org.total ? org.share + "%" : "—", "Excelente + Muy buena"),
+        kpi("NPS", N.score == null ? "—" : (N.score > 0 ? "+" : "") + N.score, N.p + " promotores · " + N.d + " detractores"),
+        kpi("Volvería a participar", vol.avg == null ? "—" : fmt1(vol.avg), "Promedio de 0 a 5"),
+        kpi("El workshop retó su forma de trabajar", ret.total ? ret.share + "%" : "—", "Totalmente de acuerdo + De acuerdo")
+      ]),
+      n === 0
+        ? el("section", { class: "panel" }, [el("p", { class: "empty", text: "Aún no hay respuestas. Comparte el enlace de la encuesta y vuelve más tarde." })])
+        : el("div", { class: "grid" }, ["q1_experiencia","q2_relevancia","q3_sesiones","q4_aplicabilidad","q5_organizacion","q7_participacion","q10_reto","q8_nps","q6_valoracion","q9_temas"].map(q).filter(Boolean).map(x =>
+            x.type === "single" ? singlePanel(x) :
+            x.type === "matrix" ? matrixPanel(x) :
+            x.id === "q8_nps" ? npsPanel(x) :
+            x.type === "scale" ? scalePanel(x) :
+            openPanel(x))),
+      el("p", { class: "notice", text: "Las respuestas son anónimas: solo se guarda la fecha de envío. Los porcentajes se calculan sobre quienes respondieron cada pregunta." })
+    ]);
+    app.replaceChildren(dash);
+  }
+
+  /* ---------- Inicio ---------- */
+  (async function init() {
+    if (!/^https?:\/\//.test(endpoint())) { renderLogin("Falta configurar la URL de Apps Script en config.js."); return; }
+    let k = null;
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (hash.get("key")) { k = hash.get("key"); history.replaceState(null, "", location.pathname); }
+    if (!k) { try { k = sessionStorage.getItem(KEY_STORE); } catch (e) {} }
+    if (!k) return renderLogin();
+    app.replaceChildren(el("p", { class: "empty", style: "text-align:center;padding:80px 0", text: "Cargando resultados…" }));
+    try {
+      await load(k);
+      try { sessionStorage.setItem(KEY_STORE, k); } catch (e) {}
+      renderDashboard();
+    } catch (e) {
+      try { sessionStorage.removeItem(KEY_STORE); } catch (err) {}
+      renderLogin(e.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

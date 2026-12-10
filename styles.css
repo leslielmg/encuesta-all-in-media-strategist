@@ -1,0 +1,82 @@
+/* All In Media Strategist — estilos base de marca */
+:root {
+  --bg: #000;
+  --surface: #1a1a1a;
+  --surface-2: #232323;
+  --line: #2e2e2e;
+  --text: #ffffff;
+  --text-2: #b9b9b9;
+  --text-3: #8a8a8a;
+  --turquesa: #9ff3e6;
+  --blanco: #ffffff;
+  --amarillo: #f6d65c;
+  --naranja: #f0a050;
+  --coral: #e8503a;
+  --grad: linear-gradient(90deg, #9ff3e6 0%, #ffffff 30%, #f6d65c 55%, #f6d65c 78%, #f0a050 90%, #e8503a 100%);
+  --radius: 22px;
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg) url("assets/fondo-v.jpg") center / cover fixed no-repeat;
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+button, input, textarea { font-family: inherit; }
+
+.brand-top, .brand-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 22px clamp(18px, 4vw, 44px);
+}
+.brand-title { height: clamp(14px, 2.4vw, 24px); width: auto; display: block; }
+.arrows { height: clamp(10px, 1.4vw, 16px); width: auto; display: block; }
+.brand-logo { height: clamp(14px, 1.9vw, 20px); width: auto; display: block; }
+
+.grad-line { height: 2px; background: var(--grad); border-radius: 2px; }
+.grad-text {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+/* Tarjeta con borde degradado (como el marco de la plantilla) */
+.frame {
+  position: relative;
+  background: rgba(10, 10, 10, 0.88);
+  border-radius: var(--radius);
+  backdrop-filter: blur(2px);
+}
+.frame::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: linear-gradient(90deg, #9ff3e6, #ffffff 35%, #f6d65c 60%, #f0a050 85%, #e8503a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
+}
+
+.btn {
+  appearance: none; border: 0; cursor: pointer;
+  font-weight: 600; font-size: 15px; letter-spacing: 0.02em;
+  padding: 14px 26px; border-radius: 999px;
+  transition: transform .15s ease, opacity .15s ease, background .15s ease;
+}
+.btn:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 3px; }
+.btn-primary { background: var(--grad); color: #111; }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-primary:disabled { background: #2a2a2a; color: #6f6f6f; cursor: not-allowed; transform: none; }
+.btn-ghost { background: transparent; color: var(--text-2); padding-inline: 14px; }
+.btn-ghost:hover { color: var(--text); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

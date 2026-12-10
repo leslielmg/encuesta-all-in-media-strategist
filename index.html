@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Encuesta de satisfacción · All In Media Strategist</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px clamp(14px, 4vw, 40px) 24px; }
+
+  .card { width: min(760px, 100%); padding: clamp(26px, 5vw, 52px); }
+
+  .progress { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .progress-track { flex: 1; height: 4px; border-radius: 4px; background: #2a2a2a; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: var(--grad); background-size: 760px 100%; border-radius: 4px; transition: width .4s ease; }
+  .progress-count { font-size: 13px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+  .indicator { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+  .q-title { font-size: clamp(20px, 2.8vw, 26px); font-weight: 600; line-height: 1.35; margin: 0 0 8px; }
+  .q-help { color: var(--text-2); font-size: 14px; margin: 0 0 4px; }
+  .q-optional { color: var(--text-3); font-size: 13px; margin: 0; }
+
+  .options { display: grid; gap: 10px; margin-top: 24px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 15px 18px; font-size: 16px; font-weight: 500; cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:hover { border-color: #555; background: var(--surface-2); }
+  .opt:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 2px; }
+  .opt .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #666; display: grid; place-items: center; }
+  .opt[aria-checked="true"] { border-color: var(--amarillo); background: #221f12; }
+  .opt[aria-checked="true"] .dot { border-color: var(--amarillo); }
+  .opt[aria-checked="true"] .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--amarillo); }
+
+  .scale { display: grid; gap: 6px; margin-top: 28px; }
+  .scale-btn {
+    aspect-ratio: 1 / 1; min-height: 40px; border-radius: 12px; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--line);
+    font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .scale-btn:hover { border-color: #555; background: var(--surface-2); }
+  .scale-btn:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 2px; }
+  .scale-btn[aria-checked="true"] { background: var(--amarillo); border-color: var(--amarillo); color: #111; }
+  .scale-labels { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; margin-top: 10px; gap: 12px; }
+
+  .matrix { display: grid; gap: 18px; margin-top: 26px; }
+  .m-row-label { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+  .m-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 2.2fr); gap: 6px; }
+  .m-buttons .scale-btn { aspect-ratio: auto; height: 44px; font-size: 15px; }
+  .m-buttons .scale-btn.na { font-size: 13px; font-weight: 500; }
+  .m-legend { display: flex; justify-content: space-between; color: var(--text-3); font-size: 12px; margin-top: 4px; }
+
+  textarea {
+    width: 100%; min-height: 150px; margin-top: 22px; resize: vertical;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; font-size: 16px; line-height: 1.5;
+  }
+  textarea:focus { outline: none; border-color: var(--amarillo); }
+  .counter { text-align: right; color: var(--text-3); font-size: 12px; margin-top: 6px; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px; }
+  .nav-hint { color: var(--text-3); font-size: 12px; }
+
+  .intro-kicker { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 18px; }
+  .intro-title { font-size: clamp(24px, 3.6vw, 34px); font-weight: 600; line-height: 1.25; margin: 0 0 16px; }
+  .intro-body { color: var(--text-2); font-size: 16px; margin: 0 0 30px; max-width: 58ch; }
+  .intro-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--text-2); font-size: 13px; margin-bottom: 32px; }
+  .intro-meta span::before { content: "› "; color: var(--amarillo); font-weight: 700; }
+
+  .done { text-align: center; }
+  .done-mark { width: 64px; height: 64px; margin: 0 auto 22px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; }
+  .done-mark svg { width: 30px; height: 30px; }
+
+  .error { margin-top: 18px; padding: 12px 16px; border-radius: 12px; background: #2a1310; border: 1px solid #6b2a20; color: #ffd2c8; font-size: 14px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .stage-enter { animation: enter .35s ease both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 520px) {
+    .brand-top .arrows { display: none; }
+    .brand-bottom .arrows { height: 10px; }
+    .opt { padding: 14px 15px; font-size: 15px; }
+    .scale-btn { font-size: 15px; border-radius: 10px; min-height: 0; }
+    .scale.s11 { gap: 4px; }
+    .m-buttons { gap: 4px; }
+    .nav-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="brand-top">
+    <img class="brand-title" src="assets/titulo-aims.png" alt="All In Media Strategist">
+    <img class="arrows" src="assets/flechas-izq.png" alt="">
+  </header>
+
+  <main>
+    <section class="card frame" aria-live="polite">
+      <div id="stage"></div>
+      <input class="hp" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+  </main>
+
+  <footer class="brand-bottom">
+    <img class="arrows" src="assets/flechas-der.png" alt="">
+    <img class="brand-logo" src="assets/logo-allmedia.png" alt="ALLMEDIA CG">
+  </footer>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+(function () {
+  "use strict";
+  const S = window.AIMS_SURVEY;
+  const Q = S.questions;
+  const STORE = "aims_encuesta_progreso_v1";
+  const stage = document.getElementById("stage");
+
+  let state = { step: -1, answers: {} };
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORE) || "null");
+    if (saved && typeof saved.step === "number" && saved.answers) state = saved;
+  } catch (e) {}
+  if (state.step >= Q.length) state.step = -1;
+
+  let advanceTimer = null;
+  let sending = false;
+
+  const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+
+  function el(tag, attrs, children) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(c => c && n.appendChild(c));
+    return n;
+  }
+
+  function isAnswered(q) {
+    const a = state.answers;
+    if (q.type === "open") return true;
+    if (q.type === "matrix") return q.rows.every(r => a[r.id] != null && a[r.id] !== "");
+    return a[q.id] != null && a[q.id] !== "";
+  }
+
+  function go(step) {
+    clearTimeout(advanceTimer);
+    state.step = step; save(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function next() {
+    const q = Q[state.step];
+    if (q && !isAnswered(q)) return;
+    if (state.step === Q.length - 1) return submit();
+    go(state.step + 1);
+  }
+
+  function render() {
+    stage.replaceChildren();
+    const wrap = el("div", { class: "stage-enter" });
+    if (state.step < 0) renderIntro(wrap);
+    else if (state.step >= Q.length) renderDone(wrap);
+    else renderQuestion(wrap, Q[state.step], state.step);
+    stage.appendChild(wrap);
+    const focusable = wrap.querySelector("[aria-checked='true'], textarea, .opt, .scale-btn, .btn-primary");
+    if (focusable && state.step >= 0) focusable.focus({ preventScroll: true });
+  }
+
+  function renderIntro(w) {
+    w.append(
+      el("p", { class: "intro-kicker grad-text", text: S.intro.kicker }),
+      el("h1", { class: "intro-title", text: S.intro.title }),
+      el("p", { class: "intro-body", text: S.intro.body }),
+      el("div", { class: "intro-meta" }, [
+        el("span", { text: Q.length + " preguntas" }),
+        el("span", { text: "~3 minutos" }),
+        el("span", { text: "Anónima" })
+      ]),
+      el("button", { class: "btn btn-primary", type: "button", text: S.intro.cta, onclick: () => go(0) })
+    );
+  }
+
+  function renderDone(w) {
+    const mark = el("div", { class: "done-mark" });
+    mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    w.className += " done";
+    w.append(
+      mark,
+      el("h1", { class: "intro-title", text: S.outro.title }),
+      el("p", { class: "intro-body", style: "margin-inline:auto", text: S.outro.body })
+    );
+  }
+
+  function renderQuestion(w, q, i) {
+    const pct = Math.round((i / Q.length) * 100);
+    w.append(el("div", { class: "progress" }, [
+      el("div", { class: "progress-track", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(Q.length), "aria-valuenow": String(i + 1), "aria-label": "Progreso" }, [
+        el("div", { class: "progress-fill", style: "width:" + Math.max(pct, 3) + "%" })
+      ]),
+      el("span", { class: "progress-count", text: String(i + 1).padStart(2, "0") + " / " + Q.length })
+    ]));
+
+    const titleId = "qt-" + q.id;
+    w.append(
+      el("p", { class: "indicator grad-text", text: q.indicator }),
+      el("h1", { class: "q-title", id: titleId, text: q.text })
+    );
+    if (q.help) w.append(el("p", { class: "q-help", text: q.help }));
+    if (q.optional) w.append(el("p", { class: "q-optional", text: "Opcional" }));
+
+    if (q.type === "single") w.append(renderSingle(q, titleId));
+    if (q.type === "scale") w.append(renderScale(q, titleId));
+    if (q.type === "matrix") w.append(renderMatrix(q));
+    if (q.type === "open") w.append(...renderOpen(q, titleId));
+
+    const isLast = i === Q.length - 1;
+    const nextBtn = el("button", {
+      class: "btn btn-primary", type: "button", id: "nextBtn",
+      text: isLast ? "Enviar respuestas" : (q.type === "open" && !(state.answers[q.id] || "").trim() ? "Omitir" : "Siguiente"),
+      onclick: next
+    });
+    nextBtn.disabled = !isAnswered(q);
+    const back = el("button", { class: "btn btn-ghost", type: "button", text: "‹ Atrás", onclick: () => go(i - 1) });
+    w.append(el("div", { class: "nav" }, [
+      back,
+      el("div", { style: "display:flex;align-items:center;gap:14px" }, [
+        q.type !== "open" ? el("span", { class: "nav-hint", text: "Enter ↵" }) : null,
+        nextBtn
+      ])
+    ]));
+    w.append(el("div", { id: "errorBox" }));
+  }
+
+  function refreshNext(q) {
+    const b = document.getElementById("nextBtn");
+    if (!b) return;
+    b.disabled = !isAnswered(q);
+    if (q.type === "open" && state.step !== Q.length - 1) b.textContent = (state.answers[q.id] || "").trim() ? "Siguiente" : "Omitir";
+  }
+
+  function choose(q, key, value, group, autoAdvance) {
+    state.answers[key] = value; save();
+    group.querySelectorAll("[role=radio]").forEach(b => {
+      const on = b.dataset.value === String(value);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    refreshNext(q);
+    if (autoAdvance && state.step < Q.length - 1) {
+      clearTimeout(advanceTimer);
+      advanceTimer = setTimeout(next, 380);
+    }
+  }
+
+  function radioKeys(group) {
+    group.addEventListener("keydown", e => {
+      const items = [...group.querySelectorAll("[role=radio]")];
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      let n = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") n = (idx + 1) % items.length;
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = (idx - 1 + items.length) % items.length;
+      if (n != null) { e.preventDefault(); items[n].focus(); }
+      if (e.key === " ") { e.preventDefault(); items[idx].click(); }
+    });
+  }
+
+  function setRoving(group) {
+    const items = [...group.querySelectorAll("[role=radio]")];
+    const checked = items.find(b => b.getAttribute("aria-checked") === "true");
+    items.forEach(b => b.tabIndex = (checked ? b === checked : b === items[0]) ? 0 : -1);
+  }
+
+  function renderSingle(q, titleId) {
+    const g = el("div", { class: "options", role: "radiogroup", "aria-labelledby": titleId });
+    q.options.forEach(opt => {
+      const b = el("button", { class: "opt", type: "button", role: "radio", "data-value": opt, "aria-checked": state.answers[q.id] === opt ? "true" : "false" }, [
+        el("span", { class: "dot", "aria-hidden": "true" }),
+        el("span", { text: opt })
+      ]);
+      b.addEventListener("click", () => choose(q, q.id, opt, g, true));
+      g.append(b);
+    });
+    setRoving(g); radioKeys(g);
+    return g;
+  }
+
+  function renderScale(q, titleId) {
+    const frag = el("div");
+    const count = q.max - q.min + 1;
+    const g = el("div", { class: "scale" + (count > 6 ? " s11" : ""), role: "radiogroup", "aria-labelledby": titleId, style: "grid-template-columns:repeat(" + count + ",minmax(0,1fr))" });
+    for (let v = q.min; v <= q.max; v++) {
+      const b = el("button", { class: "scale-btn", type: "button", role: "radio", "data-value": String(v), "aria-checked": state.answers[q.id] === v ? "true" : "false", "aria-label": v + (v === q.min ? " — " + q.minLabel : v === q.max ? " — " + q.maxLabel : ""), text: String(v) });
+      b.addEventListener("click", () => choose(q, q.id, v, g, true));
+      g.append(b);
+    }
+    setRoving(g); radioKeys(g);
+    frag.append(g, el("div", { class: "scale-labels" }, [
+      el("span", { text: q.min + " = " + q.minLabel }),
+      el("span", { text: q.max + " = " + q.maxLabel })
+    ]));
+    return frag;
+  }
+
+  function renderMatrix(q) {
+    const m = el("div", { class: "matrix" });
+    q.rows.forEach(r => {
+      const labelId = "ml-" + r.id;
+      const g = el("div", { class: "m-buttons", role: "radiogroup", "aria-labelledby": labelId });
+      q.columns.forEach(c => {
+        const isNA = isNaN(Number(c));
+        const val = isNA ? c : Number(c);
+        const b = el("button", { class: "scale-btn" + (isNA ? " na" : ""), type: "button", role: "radio", "data-value": String(val), "aria-checked": state.answers[r.id] === val ? "true" : "false", text: c });
+        b.addEventListener("click", () => choose(q, r.id, val, g, false));
+        g.append(b);
+      });
+      setRoving(g); radioKeys(g);
+      m.append(el("div", {}, [el("div", { class: "m-row-label", id: labelId, text: r.label }), g]));
+    });
+    m.append(el("div", { class: "m-legend" }, [el("span", { text: "1 = Muy deficiente" }), el("span", { text: "5 = Excelente" })]));
+    return m;
+  }
+
+  function renderOpen(q, titleId) {
+    const max = 2000;
+    const ta = el("textarea", { "aria-labelledby": titleId, maxlength: String(max), placeholder: q.placeholder || "" });
+    ta.value = state.answers[q.id] || "";
+    const counter = el("div", { class: "counter", text: ta.value.length + " / " + max });
+    ta.addEventListener("input", () => {
+      state.answers[q.id] = ta.value; save();
+      counter.textContent = ta.value.length + " / " + max;
+      refreshNext(q);
+    });
+    return [ta, counter];
+  }
+
+  function showError(msg, retry) {
+    const box = document.getElementById("errorBox");
+    if (!box) return;
+    box.replaceChildren(el("div", { class: "error", role: "alert", text: msg }));
+    if (retry) document.getElementById("nextBtn").textContent = "Reintentar envío";
+  }
+
+  async function submit() {
+    if (sending) return;
+    const endpoint = (window.AIMS_CONFIG && window.AIMS_CONFIG.endpoint) || "";
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(endpoint) && !window.AIMS_CONFIG.allowTestEndpoint) {
+      showError("La encuesta aún no está conectada a la hoja de respuestas. Avísale al equipo organizador.");
+      return;
+    }
+    const payload = { hp: document.getElementById("hp").value };
+    Q.forEach(q => {
+      if (q.type === "matrix") q.rows.forEach(r => payload[r.id] = state.answers[r.id]);
+      else if (q.type === "open") payload[q.id] = (state.answers[q.id] || "").trim();
+      else payload[q.id] = state.answers[q.id];
+    });
+
+    sending = true;
+    const btn = document.getElementById("nextBtn");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow"
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
+      state = { step: Q.length, answers: {} };
+      try { sessionStorage.removeItem(STORE); } catch (e) {}
+      render();
+    } catch (err) {
+      console.error("Error al enviar:", err);
+      sending = false;
+      btn.disabled = false;
+      showError("No pudimos enviar tus respuestas. Revisa tu conexión e inténtalo de nuevo; tus respuestas siguen guardadas en esta pantalla.", true);
+      return;
+    }
+    sending = false;
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.target.tagName === "TEXTAREA") return;
+    if (e.target.tagName === "BUTTON" && !e.target.matches("[role=radio]")) return;
+    if (state.step < 0) { e.preventDefault(); go(0); return; }
+    if (state.step < Q.length) { e.preventDefault(); next(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
